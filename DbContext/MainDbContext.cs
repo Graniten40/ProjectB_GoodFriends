@@ -27,6 +27,7 @@ public class MainDbContext : Microsoft.EntityFrameworkCore.DbContext
     public DbSet<AddressDbM> Addresses { get; set; }
     public DbSet<PetDbM> Pets { get; set; }
     public DbSet<QuoteDbM> Quotes { get; set; }    
+    public DbSet<UserDbM> Users { get; set; }
     #endregion
 
     #region constructors
@@ -64,6 +65,22 @@ public class MainDbContext : Microsoft.EntityFrameworkCore.DbContext
             b.Navigation("AddressDbM");
         });
         #endregion
+
+        // Users table mapping
+        modelBuilder.Entity<UserDbM>(b =>
+        {
+            b.ToTable("Users", "supusr");
+            b.HasKey(x => x.UserId);
+
+            b.Property(x => x.UserName).IsRequired().HasMaxLength(100);
+            b.Property(x => x.Email).IsRequired().HasMaxLength(200);
+            b.Property(x => x.PasswordHash).IsRequired();
+            b.Property(x => x.Role).IsRequired().HasMaxLength(50);
+
+            b.HasIndex(x => x.UserName).IsUnique();
+            b.HasIndex(x => x.Email).IsUnique();
+        });
+
         
         base.OnModelCreating(modelBuilder);
     }
